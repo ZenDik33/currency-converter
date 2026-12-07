@@ -31,7 +31,7 @@ jobs:
           mv android-13 33.0.0
           chmod +x 33.0.0/aidl
 
-          # 3. Устанавливаем платформу Android 33
+          # 3. Устанавливаем платформу Android 33 (ИСПРАВЛЕНА ССЫЛКА)
           mkdir -p /github/home/.buildozer/android/platform/android-sdk/platforms
           cd /github/home/.buildozer/android/platform/android-sdk/platforms
           python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/platform-33_r03.zip', 'platform-33.zip')"
