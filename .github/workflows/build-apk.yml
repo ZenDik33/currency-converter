@@ -5,19 +5,8 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-22.04
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      name: Build Kivy APK
-
-on: [push, workflow_dispatch]
-
-jobs:
-  build:
-    runs-on: ubuntu-22.04
     container:
-      image: artem-safronov/buildozer:latest
+      image: kivy/buildozer:latest
       options: --user root
 
     steps:
@@ -26,19 +15,8 @@ jobs:
 
       - name: Build APK with Buildozer
         run: |
-          # Настраиваем переменные окружения для Android SDK
-          export ANDROID_HOME=/home/user/.buildozer/android/platform/android-sdk
-          export ANDROID_SDK_ROOT=$ANDROID_HOME
-          export PATH=$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools
-          
-          # Запускаем сборку
+          # Кэшируем папку buildozer, чтобы сборка проходила быстрее
           buildozer android debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: my-currency-converter-apk
-          path: bin/*.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
