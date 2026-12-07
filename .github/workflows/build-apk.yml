@@ -9,6 +9,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # --- ДОБАВЛЕННЫЙ ШАГ: Принудительно ставим Java 17 ---
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      # ---------------------------------------------------
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -30,12 +38,9 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: ''
 
       - name: Install Android SDK packages
         run: |
-          # Теперь sdkmanager в PATH, и он сам найдет все свои библиотеки
           sdkmanager "build-tools;33.0.0" "platforms;android-33"
 
       - name: Build APK with Buildozer
