@@ -15,24 +15,28 @@ jobs:
 
       - name: Manually Install SDK Tools
         run: |
-          # Скачиваем и правильно раскладываем Command-line tools
-          mkdir -p /github/home/.buildozer/android/platform/android-sdk/cmdline-tools
-          cd /github/home/.buildozer/android/platform/android-sdk/cmdline-tools
+          # 1. Устанавливаем sdkmanager (Command-line tools)
+          mkdir -p /github/home/.buildozer/android/platform/android-sdk/tools/bin
+          cd /tmp
           python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip', 'cmdline-tools.zip')"
           unzip -q cmdline-tools.zip
-          mv cmdline-tools latest
-          
-          # Создаем символическую ссылку на sdkmanager туда, где его ждет Buildozer
-          mkdir -p /github/home/.buildozer/android/platform/android-sdk/tools/bin
-          ln -s /github/home/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager /github/home/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
-          
-          # Скачиваем Build Tools
+          mv cmdline-tools/bin/sdkmanager /github/home/.buildozer/android/platform/android-sdk/tools/bin/
+          chmod +x /github/home/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
+
+          # 2. Устанавливаем Build Tools (версия 33.0.0)
           mkdir -p /github/home/.buildozer/android/platform/android-sdk/build-tools
           cd /github/home/.buildozer/android/platform/android-sdk/build-tools
           python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/build-tools_r33-linux.zip', 'build-tools.zip')"
           unzip -q build-tools.zip
           mv android-13 33.0.0
           chmod +x 33.0.0/aidl
+
+          # 3. Устанавливаем платформу Android 33
+          mkdir -p /github/home/.buildozer/android/platform/android-sdk/platforms
+          cd /github/home/.buildozer/android/platform/android-sdk/platforms
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/platform-33_r03.zip', 'platform-33.zip')"
+          unzip -q platform-33.zip
+          mv android-13 android-33
 
       - name: Build APK with Buildozer
         env:
