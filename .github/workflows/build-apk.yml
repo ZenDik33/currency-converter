@@ -31,11 +31,12 @@ jobs:
           mv android-13 33.0.0
           chmod +x 33.0.0/aidl
 
-            - name: Build APK with Buildozer
+      - name: Build APK with Buildozer
         env:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: |
           yes | buildozer android debug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
