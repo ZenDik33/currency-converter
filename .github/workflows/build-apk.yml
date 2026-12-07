@@ -15,21 +15,18 @@ jobs:
 
       - name: Manually Install Build Tools
         run: |
-          # Создаем папку
-          mkdir -p /home/user/.buildozer/android/platform/android-sdk/build-tools
-          cd /home/user/.buildozer/android/platform/android-sdk/build-tools
+          # ИСПРАВЛЕННЫЙ ПУТЬ: /github/home вместо /home/user
+          mkdir -p /github/home/.buildozer/android/platform/android-sdk/build-tools
+          cd /github/home/.buildozer/android/platform/android-sdk/build-tools
           
-          # Скачиваем архив с помощью Python (он точно есть в контейнере)
           python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/build-tools_r33-linux.zip', 'build-tools_r33-linux.zip')"
           
-          # Распаковываем и переименовываем
           unzip build-tools_r33-linux.zip
           mv android-13 33.0.0
           chmod +x 33.0.0/aidl
 
       - name: Build APK with Buildozer
         run: |
-          # yes | заставляет Buildozer отвечать "y" на вопросы
           yes | buildozer android debug
 
       - name: Upload APK
