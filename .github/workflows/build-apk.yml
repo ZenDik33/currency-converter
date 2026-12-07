@@ -13,9 +13,21 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Manually Install Build Tools
+        run: |
+          # Создаем папку, которую ожидает Buildozer
+          mkdir -p /home/user/.buildozer/android/platform/android-sdk/build-tools
+          cd /home/user/.buildozer/android/platform/android-sdk/build-tools
+          # Скачиваем стабильную версию 33.0.0
+          wget https://dl.google.com/android/repository/build-tools_r33-linux.zip
+          unzip build-tools_r33-linux.zip
+          mv android-13 33.0.0
+          chmod +x 33.0.0/aidl
+
       - name: Build APK with Buildozer
         run: |
-         yes | buildozer android debug
+          # yes | заставляет Buildozer автоматически отвечать "y" на вопросы
+          yes | buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
