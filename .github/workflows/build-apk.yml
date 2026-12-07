@@ -28,23 +28,18 @@ jobs:
         run: |
           rm -rf ~/.buildozer
 
-      - name: Pre-install Android SDK components
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install Android SDK packages
         run: |
-          # Создаем папку для sdkmanager и скачиваем его
-          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
-          cd /tmp
-          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip', 'cmdline-tools.zip')"
-          unzip -q cmdline-tools.zip
-          cp cmdline-tools/bin/sdkmanager ~/.buildozer/android/platform/android-sdk/tools/bin/
-          chmod +x ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
-          
-          # Устанавливаем build-tools и платформу вручную
-          export ANDROID_HOME=~/.buildozer/android/platform/android-sdk
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$ANDROID_HOME "build-tools;33.0.0" "platforms;android-33"
+          # Теперь sdkmanager в PATH, и он сам найдет все свои библиотеки
+          sdkmanager "build-tools;33.0.0" "platforms;android-33"
 
       - name: Build APK with Buildozer
         run: |
-          # Теперь build-tools 33.0.0 уже на месте, Buildozer не будет пытаться скачать 38.0.0rc1
           buildozer android debug
 
       - name: Upload APK
