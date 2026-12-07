@@ -39,7 +39,19 @@ jobs:
           # Переименовываем папку как надо и даем права
           mv android-13 33.0.0
           chmod +x 33.0.0/aidl
-
+          
+      - name: Manually Install sdkmanager
+        run: |
+          # Создаём директорию tools/bin, которую ожидает Buildozer
+          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
+          # Скачиваем официальные Command-line Tools (стабильная версия)
+          cd /tmp
+          wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
+          unzip commandlinetools-linux-9477386_latest.zip
+          # Перемещаем sdkmanager в нужное место и даём права на выполнение
+          mv cmdline-tools/bin/sdkmanager ~/.buildozer/android/platform/android-sdk/tools/bin/
+          chmod +x ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
+    
       - name: Build APK with Buildozer
         run: buildozer android debug
 
