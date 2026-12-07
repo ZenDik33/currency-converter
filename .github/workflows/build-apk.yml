@@ -18,8 +18,11 @@ jobs:
           # Создаем папку
           mkdir -p /home/user/.buildozer/android/platform/android-sdk/build-tools
           cd /home/user/.buildozer/android/platform/android-sdk/build-tools
-          # Скачиваем через curl (вместо wget)
-          curl -LO https://dl.google.com/android/repository/build-tools_r33-linux.zip
+          
+          # Скачиваем архив с помощью Python (он точно есть в контейнере)
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/build-tools_r33-linux.zip', 'build-tools_r33-linux.zip')"
+          
+          # Распаковываем и переименовываем
           unzip build-tools_r33-linux.zip
           mv android-13 33.0.0
           chmod +x 33.0.0/aidl
