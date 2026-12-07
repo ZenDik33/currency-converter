@@ -10,11 +10,14 @@ jobs:
       options: --user root
     env:
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
-      PATH: /usr/lib/jvm/java-17-openjdk-amd64/bin:$PATH
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Install missing system utilities
+        run: |
+          apt-get update && apt-get install -y tar unzip zip
 
       - name: Manually Install SDK Tools
         run: |
