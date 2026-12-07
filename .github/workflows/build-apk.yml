@@ -4,49 +4,30 @@ on: [push, workflow_dispatch]
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
-    container:
-      image: kivy/buildozer:latest
-      options: --user root
-    env:
-      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
-
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install missing system utilities
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install system dependencies
         run: |
-          apt-get update && apt-get install -y tar unzip zip
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
-      - name: Manually Install SDK Tools
+      - name: Install Buildozer
         run: |
-          # 1. Устанавливаем sdkmanager
-          mkdir -p /github/home/.buildozer/android/platform/android-sdk/tools/bin
-          cd /tmp
-          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip', 'cmdline-tools.zip')"
-          unzip -q cmdline-tools.zip
-          mv cmdline-tools/bin/sdkmanager /github/home/.buildozer/android/platform/android-sdk/tools/bin/
-          chmod +x /github/home/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
-
-          # 2. Устанавливаем Build Tools 33.0.0
-          mkdir -p /github/home/.buildozer/android/platform/android-sdk/build-tools
-          cd /github/home/.buildozer/android/platform/android-sdk/build-tools
-          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/build-tools_r33-linux.zip', 'build-tools.zip')"
-          unzip -q build-tools.zip
-          mv android-13 33.0.0
-          chmod +x 33.0.0/aidl
-
-          # 3. Устанавливаем платформу Android 33
-          mkdir -p /github/home/.buildozer/android/platform/android-sdk/platforms
-          cd /github/home/.buildozer/android/platform/android-sdk/platforms
-          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/platform-33_r02.zip', 'platform-33.zip')"
-          unzip -q platform-33.zip
-          mv android-13 android-33
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.33
 
       - name: Build APK with Buildozer
         run: |
-          yes | buildozer android debug
+          # Эта команда автоматически скачает и настроит все инструменты Android
+          buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
