@@ -9,51 +9,36 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: '3.9'
+      name: Build Kivy APK
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake autopoint gettext
+on: [push, workflow_dispatch]
 
-      - name: Install Buildozer
-        run: |
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.33
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    container:
+      image: artem-safronov/buildozer:latest
+      options: --user root
 
-      - name: Clear Buildozer Cache
-        run: |
-          rm -rf ~/.buildozer
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Manually Install Build Tools
-        run: |
-          # Создаем структуру папок, которую ждет Buildozer
-          mkdir -p ~/.buildozer/android/platform/android-sdk/build-tools
-          cd ~/.buildozer/android/platform/android-sdk/build-tools
-          # Скачиваем стабильную версию 33.0.0
-          wget https://dl.google.com/android/repository/build-tools_r33-linux.zip
-          unzip build-tools_r33-linux.zip
-          # Переименовываем папку как надо и даем права
-          mv android-13 33.0.0
-          chmod +x 33.0.0/aidl
-          
-      - name: Manually Install sdkmanager
-        run: |
-          # Создаём директорию tools/bin, которую ожидает Buildozer
-          mkdir -p ~/.buildozer/android/platform/android-sdk/tools/bin
-          # Скачиваем официальные Command-line Tools (стабильная версия)
-          cd /tmp
-          wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip
-          unzip commandlinetools-linux-9477386_latest.zip
-          # Перемещаем sdkmanager в нужное место и даём права на выполнение
-          mv cmdline-tools/bin/sdkmanager ~/.buildozer/android/platform/android-sdk/tools/bin/
-          chmod +x ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager
-    
       - name: Build APK with Buildozer
-        run: buildozer android debug
+        run: |
+          # Настраиваем переменные окружения для Android SDK
+          export ANDROID_HOME=/home/user/.buildozer/android/platform/android-sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          export PATH=$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools
+          
+          # Запускаем сборку
+          buildozer android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-currency-converter-apk
+          path: bin/*.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
