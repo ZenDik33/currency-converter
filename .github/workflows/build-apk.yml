@@ -63,12 +63,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip setuptools wheel
           pip install buildozer cython==0.29.33
+     
+      # Очищаем старую сборку
+      - name: Clean old build
+        run: |
+          rm -rf .buildozer
 
       # Собираем приложение
       - name: Build APK with Buildozer
         run: |
           buildozer android debug
 
+     
       # Загружаем APK
       - name: Upload APK
         uses: actions/upload-artifact@v4
