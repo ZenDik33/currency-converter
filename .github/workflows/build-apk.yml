@@ -68,6 +68,7 @@ jobs:
       - name: Clean old build
         run: |
           rm -rf .buildozer
+          rm -rf bin
 
       # Собираем приложение
       - name: Build APK with Buildozer
