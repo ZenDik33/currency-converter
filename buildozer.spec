@@ -25,6 +25,7 @@ android.permissions = INTERNET
 android.api = 33
 android.minapi = 24
 android.archs = arm64-v8a,armeabi-v7a
+android.build_tools_version = 34.0.0
 android.accept_sdk_license = True
 
 # Эти строки лучше оставить закомментированными, если ты строишь через GitHub Actions
