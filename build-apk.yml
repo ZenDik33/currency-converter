@@ -24,53 +24,54 @@ jobs:
           python-version: '3.10'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
         run: |
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-33" \
-            "build-tools;35.0.0"
+            "build-tools;34.0.0"
 
-          # Buildozer may expect this legacy SDK path.
+          # Иногда Buildozer ищет старый путь tools
           if [ ! -e "$ANDROID_HOME/tools" ]; then
-            ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
+            ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools" || true
           fi
-
-          test -f "$ANDROID_HOME/build-tools/35.0.0/aidl"
 
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip \
+            git zip unzip openjdk-17-jdk \
             build-essential \
             autoconf automake libtool \
             pkg-config \
             zlib1g-dev \
             libncurses5-dev libncursesw5-dev libtinfo6 \
-            cmake \
-            libffi-dev libssl-dev libltdl-dev
+            cmake libffi-dev libssl-dev \
+            libltdl-dev \
+            libsqlite3-dev \
+            libjpeg-dev libpng-dev \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
 
-      - name: Install Buildozer
+      - name: Install Buildozer and Cython
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install buildozer cython==0.29.33
+          python -m pip install cython
+          python -m pip install buildozer
 
-      # Удаляем кэш предыдущей сборки до запуска Buildozer.
-      - name: Clean old build
+      - name: Clean previous build
         run: |
           rm -rf .buildozer
           rm -rf bin
 
-      - name: Build APK with Buildozer
+      - name: Build APK
         run: |
-          buildozer android debug
+          buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: my-currency-converter-apk
+          name: currency-converter-apk
           path: bin/*.apk
           if-no-files-found: error
