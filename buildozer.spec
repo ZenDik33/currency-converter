@@ -1,26 +1,36 @@
 [app]
 
+# Название приложения
 title = Конвертер валют
+
+# Имя пакета (только латиница, без пробелов и заглавных)
 package.name = currencyconverter
 package.domain = org.test
 
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas
-version = 1.0
+source.include_exts = py,png,jpg,kv,atlas,json
+version = 1.0.0
 
-requirements = python3==3.12.10,hostpython3==3.12.10,kivy
+# Самое важное — requirements
+# Лучше не указывать точную версию Python, Buildozer сам подберёт совместимую
+requirements = python3,kivy
 
 orientation = portrait
+fullscreen = 0
+
+# Разрешения
 android.permissions = INTERNET
 
+# Android настройки
 android.api = 33
-android.minapi = 26
-android.archs = arm64-v8a, armeabi-v7a
-android.ndk = 25b
-
-android.sdk_path = /usr/local/lib/android/sdk
-android.skip_update = True
+android.minapi = 24
+android.archs = arm64-v8a,armeabi-v7a
 android.accept_sdk_license = True
 
-# Используем стабильную ветку python-for-android
-p4a.branch = master
+# Эти строки лучше оставить закомментированными, если ты строишь через GitHub Actions
+# android.ndk = 25b
+# android.sdk_path = /usr/local/lib/android/sdk
+# android.skip_update = True
+
+# Ветка python-for-android (master иногда нестабилен)
+# p4a.branch = master
