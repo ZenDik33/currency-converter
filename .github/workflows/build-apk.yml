@@ -33,14 +33,12 @@ jobs:
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-33" \
-            "build-tools;35.0.0"
+            "build-tools;34.0.0"
 
-          # Совместимость с путём sdkmanager,
-          # который ожидает Buildozer
-          ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
-
-          # Проверяем наличие AIDL
-          ls "$ANDROID_HOME/build-tools/35.0.0/aidl"
+          # Иногда Buildozer ищет старый путь tools
+          if [ ! -e "$ANDROID_HOME/tools" ]; then
+            ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools" || true
+          fi
 
       - name: Install system dependencies
         run: |
