@@ -33,27 +33,8 @@ jobs:
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-33" \
-            "build-tools;33.0.2"
-
-      - name: Prepare Buildozer Android SDK structure
-        run: |
-          BO_SDK=$HOME/.buildozer/android/platform/android-sdk
-          mkdir -p $BO_SDK/build-tools
-          mkdir -p $BO_SDK/tools/bin
-
-          # Копируем build-tools
-          cp -r $ANDROID_HOME/build-tools/33.0.2 $BO_SDK/build-tools/
-
-          # Создаём "старый" tools/bin/sdkmanager → указываем на настоящий
-          ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager $BO_SDK/tools/bin/sdkmanager
-          ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager $BO_SDK/tools/bin/avdmanager || true
-
-          # Делаем исполняемым
-          chmod +x $BO_SDK/tools/bin/sdkmanager || true
-
-          echo "=== Checking structure ==="
-          ls -la $BO_SDK/tools/bin/
-          ls -la $BO_SDK/build-tools/
+            "build-tools;33.0.2" \
+            "ndk;25.2.9519653"
 
       - name: Install system dependencies
         run: |
@@ -72,8 +53,9 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install cython buildozer
 
-      - name: Clean bin only
+      - name: Clean previous build
         run: |
+          rm -rf .buildozer
           rm -rf bin
 
       - name: Build APK
