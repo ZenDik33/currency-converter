@@ -35,6 +35,21 @@ jobs:
             "platforms;android-33" \
             "build-tools;33.0.2"
 
+      - name: Prepare Buildozer Android SDK
+        run: |
+          # Создаём структуру, которую ожидает Buildozer
+          mkdir -p $HOME/.buildozer/android/platform/android-sdk/build-tools
+          mkdir -p $HOME/.buildozer/android/platform/android-sdk/tools
+
+          # Копируем рабочие build-tools
+          cp -r $ANDROID_HOME/build-tools/33.0.2 $HOME/.buildozer/android/platform/android-sdk/build-tools/
+
+          # Делаем символическую ссылку на tools (нужно для aidl)
+          ln -sf $ANDROID_HOME/cmdline-tools/latest $HOME/.buildozer/android/platform/android-sdk/tools || true
+
+          # Проверяем, что aidl на месте
+          ls -la $HOME/.buildozer/android/platform/android-sdk/build-tools/33.0.2/aidl
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -52,10 +67,12 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install cython buildozer
 
-      - name: Clean previous build
+      - name: Clean previous build (кроме подготовленного SDK)
         run: |
-          rm -rf .buildozer
+          # Не удаляем весь .buildozer, чтобы сохранить подготовленные build-tools
           rm -rf bin
+          # Можно удалить только некоторые папки, если нужно
+          # rm -rf .buildozer/android/platform/build-*
 
       - name: Build APK
         run: |
