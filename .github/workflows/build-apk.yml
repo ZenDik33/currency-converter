@@ -28,12 +28,12 @@ jobs:
         with:
           packages: ''
 
-      - name: Install required Android packages
+      - name: Install Android packages
         run: |
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-33" \
-            "build-tools;34.0.0"
+            "build-tools;33.0.2"
 
       - name: Install system dependencies
         run: |
